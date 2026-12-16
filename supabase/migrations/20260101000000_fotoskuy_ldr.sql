@@ -1,19 +1,3 @@
--- =============================================================================
--- Fotoskuy — skema Supabase
---
--- Menggantikan backend Laravel (Fortify + LdrRoomController). Login sepenuhnya
--- ditangani Supabase Auth (auth.users), jadi TIDAK ADA tabel users/sessions di
--- sini. Fitur "Galeri akun" sengaja dihapus: tidak ada tabel/bucket galeri.
---
--- Cara pakai: Supabase Dashboard → SQL Editor → paste seluruh file → Run.
--- (atau `supabase db push` jika memakai Supabase CLI)
--- =============================================================================
-
-
--- ---------------------------------------------------------------------------
--- 1. Tabel
--- ---------------------------------------------------------------------------
-
 create table public.ldr_rooms (
   id          bigint generated always as identity primary key,
   code        text not null unique check (code ~ '^FSK-[A-Z0-9]{7}$'),
@@ -168,6 +152,14 @@ revoke all on public.ldr_rooms, public.ldr_room_members,
               public.ldr_room_photos, public.ldr_room_signals from anon;
 revoke insert, update, delete on public.ldr_rooms, public.ldr_room_members from authenticated;
 revoke update, delete on public.ldr_room_photos, public.ldr_room_signals from authenticated;
+
+-- Beri hak SQL minimum agar policy RLS dapat mengatur baca/tulis dari client.
+grant usage on schema public to authenticated;
+grant select on public.ldr_rooms, public.ldr_room_members,
+                public.ldr_room_photos, public.ldr_room_signals to authenticated;
+grant insert on public.ldr_room_photos, public.ldr_room_signals to authenticated;
+grant usage, select on sequence public.ldr_room_photos_id_seq,
+                              public.ldr_room_signals_id_seq to authenticated;
 
 
 -- ---------------------------------------------------------------------------

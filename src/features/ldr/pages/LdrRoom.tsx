@@ -105,17 +105,21 @@ function LdrRoom({ roomCode }: LdrRoomProps) {
   useEffect(() => {
     let active = true;
     setLoading(true);
+    setSyncError(null);
 
     const load = roomCode
-      ? fetchRoom(roomCode).then((loaded) => {
-          if (!active) return;
-          if (!loaded) {
-            // Bukan anggota / room tidak ada → kembali ke halaman utama LDR.
-            navigate("/ldr", { replace: true });
-            return;
-          }
-          setRoom(loaded);
-        })
+      ? joinRoom(roomCode, "")
+          .then(() => fetchRoom(roomCode))
+          .then((loaded) => {
+            if (!active) return;
+            if (!loaded) {
+              throw new LdrError(
+                "Room tidak ditemukan atau tidak dapat diakses.",
+                "ROOM_NOT_FOUND"
+              );
+            }
+            setRoom(loaded);
+          })
       : fetchActiveRooms().then((rooms) => {
           if (active) setActiveRooms(rooms);
         });

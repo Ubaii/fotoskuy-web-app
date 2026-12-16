@@ -1,4 +1,4 @@
-import { cloneElement, isValidElement } from "react";
+import { Children, cloneElement, isValidElement } from "react";
 import type { ReactElement, ReactNode } from "react";
 import type { AppLanguage } from "../context/preferencesContext";
 
@@ -805,7 +805,7 @@ function localizeData(value: unknown, language: AppLanguage): unknown {
 function localizeNode(node: ReactNode, language: AppLanguage): ReactNode {
   if (typeof node === "string") return translateText(node, language);
   if (Array.isArray(node)) {
-    return node.map((item) => localizeNode(item, language));
+    return Children.map(node, (item) => localizeNode(item, language));
   }
   if (!isValidElement<Record<string, unknown>>(node)) return node;
 

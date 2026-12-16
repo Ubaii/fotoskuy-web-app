@@ -179,20 +179,44 @@ async function toRoomData(row: RoomRow, userId: string): Promise<LdrRoomData> {
 
 const ROOM_COLUMNS =
   "id, code, status, created_by, expires_at, ldr_room_members(user_id, nickname, joined_at)";
-const ROOM_WITH_PHOTOS = `${ROOM_COLUMNS}, ldr_room_photos(id, user_id, path, created_at)`;
 
 // --- room -------------------------------------------------------------------
 
 /** Ambil satu room (null jika tidak ada / kamu bukan anggotanya). */
 export async function fetchRoom(code: string): Promise<LdrRoomData | null> {
   const userId = await currentUserId();
-  const { data, error } = await createClient()
+  const supabase = createClient();
+  const { data: room, error: roomError } = await supabase
     .from("ldr_rooms")
-    .select(ROOM_WITH_PHOTOS)
+    .select("id, code, status, created_by, expires_at")
     .eq("code", code.trim().toUpperCase())
     .maybeSingle();
-  if (error) fail(error, "Room gagal diperbarui.");
-  return data ? toRoomData(data as unknown as RoomRow, userId) : null;
+  if (roomError) fail(roomError, "Room gagal dimuat.");
+  if (!room) return null;
+
+  const [membersResult, photosResult] = await Promise.all([
+    supabase
+      .from("ldr_room_members")
+      .select("user_id, nickname, joined_at")
+      .eq("room_id", room.id),
+    supabase
+      .from("ldr_room_photos")
+      .select("id, user_id, path, created_at")
+      .eq("room_id", room.id),
+  ]);
+  if (membersResult.error) {
+    fail(membersResult.error, "Anggota room gagal dimuat.");
+  }
+  if (photosResult.error) fail(photosResult.error, "Foto room gagal dimuat.");
+
+  return toRoomData(
+    {
+      ...room,
+      ldr_room_members: membersResult.data ?? [],
+      ldr_room_photos: photosResult.data ?? [],
+    } as RoomRow,
+    userId
+  );
 }
 
 /** Room aktif milik pengguna (untuk daftar "lanjutkan room"). */

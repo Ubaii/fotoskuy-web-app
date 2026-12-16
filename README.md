@@ -13,8 +13,10 @@ npm run dev                    # http://localhost:3000
 ## Setup Supabase (sekali saja)
 
 1. **Buat project** di supabase.com → *Project Settings → API* → salin `Project URL` dan `anon/publishable key` ke `.env.local`.
-2. **Jalankan skema**: *SQL Editor* → paste isi `supabase/migrations/20260101000000_fotoskuy_ldr.sql` → Run.
-   Ini membuat tabel LDR Room, aturan RLS, fungsi RPC, dan bucket privat `ldr-photos`.
+2. **Jalankan skema** di *SQL Editor* secara berurutan:
+   - `supabase/migrations/20260101000000_fotoskuy_ldr.sql`
+   - `supabase/migrations/20261216000000_ldr_authenticated_access.sql`
+   Ini membuat tabel LDR Room, aturan RLS, izin minimum untuk pengguna login, fungsi RPC, dan bucket privat `ldr-photos`.
 3. **Authentication → URL Configuration**
    - *Site URL*: `http://localhost:3000` (ganti ke domain produksi saat deploy)
    - *Redirect URLs*: tambahkan `http://localhost:3000/auth/callback` (dan versi domain produksimu)
