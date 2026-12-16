@@ -1,0 +1,18 @@
+export const routes = {
+  home: "/",
+  about: "/about",
+  features: "/features",
+  booth: "/booth",
+  camera: "/camera",
+  quickCamera: "/quick-camera",
+  ldr: "/ldr",
+  preview: "/preview",
+  login: "/login",
+  register: "/register",
+  forgotPassword: "/forgot-password",
+  resetPassword: "/reset-password",
+  profile: "/profile",
+  settingsProfile: "/settings/profile",
+  security: "/settings/security",
+  unauthorized: "/unauthorized",
+} as const;
